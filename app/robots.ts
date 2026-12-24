@@ -13,7 +13,6 @@ export default function robots(): MetadataRoute.Robots {
           "/perfil/",
           "/favoritos/",
           "/order/",
-          "/sentry-example-page/",
         ],
       },
     ],
