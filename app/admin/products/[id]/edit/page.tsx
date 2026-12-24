@@ -27,6 +27,7 @@ import { uploadProductImage } from "@/src/lib/api/admin-products.api";
 import { getErrorMessage } from "@/src/lib/api/client";
 import { logger } from "@/src/lib/utils/logger";
 import * as Sentry from "@sentry/nextjs";
+import { formatVariant } from "@/src/lib/utils/variant";
 
 export default function EditProductPage() {
   const params = useParams();
@@ -107,6 +108,9 @@ export default function EditProductPage() {
     (c) => c.id === productForm.categoryId
   );
 
+  // Las variantes dependen de la categoría guardada, no de la del formulario
+  const hasSizes = product.category?.hasSizes !== false;
+
   const handleUpdateProduct = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -136,8 +140,10 @@ export default function EditProductPage() {
   };
 
   const handleCreateVariant = async () => {
-    if (!variantForm.sku || !variantForm.size || !variantForm.shirtColor) {
-      toast.error("Completa SKU, talla y color de franela");
+    if (!variantForm.sku || !variantForm.shirtColor) {
+      toast.error(
+        hasSizes ? "Completa SKU y color de franela" : "Completa SKU y color"
+      );
       return;
     }
 
@@ -145,10 +151,10 @@ export default function EditProductPage() {
       await createVariant.mutateAsync({
         productId,
         sku: variantForm.sku,
-        size: variantForm.size,
+        size: hasSizes ? variantForm.size : undefined,
         color: variantForm.color,
         shirtColor: variantForm.shirtColor || undefined,
-        gender: variantForm.gender,
+        gender: hasSizes ? variantForm.gender : undefined,
         price: variantForm.price,
         stock: variantForm.stock,
         shortDescription: variantForm.shortDescription || undefined,
@@ -181,10 +187,10 @@ export default function EditProductPage() {
         variantId: editingVariant.id,
         payload: {
           sku: variantForm.sku,
-          size: variantForm.size,
+          size: hasSizes ? variantForm.size : undefined,
           color: variantForm.color,
           shirtColor: variantForm.shirtColor,
-          gender: variantForm.gender,
+          gender: hasSizes ? variantForm.gender : undefined,
           price: variantForm.price,
           stock: variantForm.stock,
           shortDescription: variantForm.shortDescription,
@@ -226,10 +232,10 @@ export default function EditProductPage() {
     setEditingVariant(variant);
     setVariantForm({
       sku: variant.sku,
-      size: variant.size as "S" | "M" | "L" | "XL" | "XXL" | "XXXL",
+      size: (variant.size ?? "M") as "S" | "M" | "L" | "XL" | "XXL" | "XXXL",
       color: variant.color,
       shirtColor: variant.shirtColor || "",
-      gender: variant.gender as "MEN" | "WOMEN" | "KIDS",
+      gender: (variant.gender ?? "MEN") as "MEN" | "WOMEN" | "KIDS",
       price: Number(variant.price),
       stock: variant.stock,
       shortDescription: variant.shortDescription || "",
@@ -448,7 +454,7 @@ export default function EditProductPage() {
                         <div>
                           <p className="font-bold">{variant.sku}</p>
                           <p className="text-sm text-gray-600">
-                            {variant.size} · {variant.shirtColor || variant.color} · {variant.gender}
+                            {formatVariant(variant, { hasSizes, showGender: true })}
                           </p>
                           <p className="text-sm">
                             <span className="font-bold">Precio:</span> ${" "}
@@ -695,7 +701,7 @@ export default function EditProductPage() {
                               key={v!.id}
                               className="px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full text-xs"
                             >
-                              {v!.size} · {v!.color}
+                              {formatVariant(v!, { hasSizes })}
                             </span>
                           ))
                         ) : (
@@ -728,7 +734,7 @@ export default function EditProductPage() {
                                       : "border-gray-300 text-gray-600 hover:border-primary"
                                   }`}
                                 >
-                                  {v.size} · {v.shirtColor || v.color}
+                                  {formatVariant(v, { hasSizes })}
                                 </button>
                               );
                             })}
@@ -792,51 +798,55 @@ export default function EditProductPage() {
                     onChange={(e) =>
                       setVariantForm({ ...variantForm, sku: e.target.value })
                     }
-                    placeholder="Ej: GOYO-M-NEGRO"
+                    placeholder={hasSizes ? "Ej: GOYO-M-NEGRO" : "Ej: TAZA-GOYO-NEGRO"}
                   />
                 </div>
 
-                <div>
-                  <label className="block text-sm font-bold mb-2">
-                    Talla *
-                  </label>
-                  <select
-                    value={variantForm.size}
-                    onChange={(e) =>
-                      setVariantForm({
-                        ...variantForm,
-                        size: e.target.value as "S" | "M" | "L" | "XL" | "XXL" | "XXXL",
-                      })
-                    }
-                    className="w-full px-3 py-2 border-2 border-dark rounded-lg"
-                  >
-                    <option value="S">S</option>
-                    <option value="M">M</option>
-                    <option value="L">L</option>
-                    <option value="XL">XL</option>
-                    <option value="XXL">2XL</option>
-                    <option value="XXXL">3XL</option>
-                  </select>
-                </div>
+                {hasSizes && (
+                  <div>
+                    <label className="block text-sm font-bold mb-2">
+                      Talla *
+                    </label>
+                    <select
+                      value={variantForm.size}
+                      onChange={(e) =>
+                        setVariantForm({
+                          ...variantForm,
+                          size: e.target.value as "S" | "M" | "L" | "XL" | "XXL" | "XXXL",
+                        })
+                      }
+                      className="w-full px-3 py-2 border-2 border-dark rounded-lg"
+                    >
+                      <option value="S">S</option>
+                      <option value="M">M</option>
+                      <option value="L">L</option>
+                      <option value="XL">XL</option>
+                      <option value="XXL">2XL</option>
+                      <option value="XXXL">3XL</option>
+                    </select>
+                  </div>
+                )}
+
+                {hasSizes && (
+                  <div>
+                    <label className="block text-sm font-bold mb-2">
+                      Color de Estampado
+                      <span className="text-xs font-normal text-gray-500 ml-1">(opcional)</span>
+
+                    </label>
+                    <Input
+                      value={variantForm.color}
+                      onChange={(e) =>
+                        setVariantForm({ ...variantForm, color: e.target.value })
+                      }
+                      placeholder="Ej: Rojo"
+                    />
+                  </div>
+                )}
 
                 <div>
                   <label className="block text-sm font-bold mb-2">
-                    Color de Estampado
-                    <span className="text-xs font-normal text-gray-500 ml-1">(opcional)</span>
-
-                  </label>
-                  <Input
-                    value={variantForm.color}
-                    onChange={(e) =>
-                      setVariantForm({ ...variantForm, color: e.target.value })
-                    }
-                    placeholder="Ej: Rojo"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-bold mb-2">
-                    Color de Franela *
+                    {hasSizes ? "Color de Franela *" : "Color *"}
                   </label>
                   <Input
                     value={variantForm.shirtColor}
@@ -847,25 +857,27 @@ export default function EditProductPage() {
                   />
                 </div>
 
-                <div>
-                  <label className="block text-sm font-bold mb-2">
-                    Género *
-                  </label>
-                  <select
-                    value={variantForm.gender}
-                    onChange={(e) =>
-                      setVariantForm({
-                        ...variantForm,
-                        gender: e.target.value as "MEN" | "WOMEN" | "KIDS",
-                      })
-                    }
-                    className="w-full px-3 py-2 border-2 border-dark rounded-lg"
-                  >
-                    <option value="MEN">Hombre</option>
-                    <option value="WOMEN">Mujer</option>
-                    <option value="KIDS">Niños</option>
-                  </select>
-                </div>
+                {hasSizes && (
+                  <div>
+                    <label className="block text-sm font-bold mb-2">
+                      Género *
+                    </label>
+                    <select
+                      value={variantForm.gender}
+                      onChange={(e) =>
+                        setVariantForm({
+                          ...variantForm,
+                          gender: e.target.value as "MEN" | "WOMEN" | "KIDS",
+                        })
+                      }
+                      className="w-full px-3 py-2 border-2 border-dark rounded-lg"
+                    >
+                      <option value="MEN">Hombre</option>
+                      <option value="WOMEN">Mujer</option>
+                      <option value="KIDS">Niños</option>
+                    </select>
+                  </div>
+                )}
 
                 <div>
                   <label className="block text-sm font-bold mb-2">

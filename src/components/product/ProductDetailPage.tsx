@@ -10,6 +10,8 @@ import { useCart } from "@/src/lib/hooks/useCart";
 import { PriceDisplay } from "./PriceDisplay";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
+import { getDisplayColor, getPrintColor } from "@/src/lib/utils/variant";
+import type { Gender } from "@/src/lib/types";
 
 interface ProductDetailPageProps {
   slug: string;
@@ -29,6 +31,7 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
 
   const selectedVariant =
     product?.variants.find((v) => v.id === selectedVariantId) ||
+    product?.variants.find((v) => v.stock > 0) ||
     product?.variants[0] ||
     null;
 
@@ -93,19 +96,34 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
   const currentImage = images[selectedImageIndex];
 
   const sizeOrder = { S: 1, M: 2, L: 3, XL: 4, XXL: 5, XXXL: 6 };
-  const getDisplayColor = (v: { shirtColor?: string | null; color: string }) =>
-    v.shirtColor || v.color;
+  const hasSizes = product.category?.hasSizes !== false;
   const availableColors = [...new Set(product.variants.map(getDisplayColor))];
   const sizesForColor = [...new Set(
     product.variants
       .filter((v) => getDisplayColor(v) === getDisplayColor(selectedVariant!))
       .map((v) => v.size)
+      .filter((size): size is string => !!size)
   )].sort(
     (a, b) =>
       sizeOrder[a as keyof typeof sizeOrder] -
       sizeOrder[b as keyof typeof sizeOrder]
   );
-  const availableGenders = [...new Set(product.variants.map((v) => v.gender))];
+  const availableGenders = [
+    ...new Set(
+      product.variants
+        .map((v) => v.gender)
+        .filter((gender): gender is Gender => !!gender)
+    ),
+  ];
+  const printColor = selectedVariant && getPrintColor(selectedVariant);
+  // Mismo color y talla con distinto estampado: hay que dejar elegir
+  const printVariants = product.variants.filter(
+    (v) =>
+      selectedVariant &&
+      getDisplayColor(v) === getDisplayColor(selectedVariant) &&
+      v.size === selectedVariant.size &&
+      v.gender === selectedVariant.gender
+  );
 
   const price = selectedVariant ? Number(selectedVariant.price) : 0;
   const hasStock = selectedVariant ? selectedVariant.stock > 0 : false;
@@ -123,9 +141,10 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
   const features = parseFeatures(selectedVariant?.features);
 
   const handleSizeChange = (size: string) => {
-    const variant = product.variants.find(
+    const matches = product.variants.filter(
       (v) => v.size === size && getDisplayColor(v) === getDisplayColor(selectedVariant!)
     );
+    const variant = matches.find((v) => v.stock > 0) || matches[0];
     if (variant) {
       setSelectedVariantId(variant.id);
       setSelectedImageIndex(0);
@@ -147,7 +166,7 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
       (v) =>
         v.gender === gender &&
         v.size === selectedVariant?.size &&
-        v.color === selectedVariant?.color &&
+        getDisplayColor(v) === getDisplayColor(selectedVariant!) &&
         v.stock > 0
     );
 
@@ -260,7 +279,7 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
 
           {/* SELECTORES DE VARIANTE */}
           <div className="space-y-4 border-t pt-4">
-            {sizesForColor.length > 0 && (
+            {hasSizes && sizesForColor.length > 0 && (
               <div>
                 <label className="text-sm font-semibold mb-2 block">
                   Talla: {selectedVariant?.size}
@@ -290,6 +309,12 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
               </div>
             )}
 
+            {selectedVariant && availableColors.length === 1 && (
+              <p className="text-sm font-semibold">
+                Color: {getDisplayColor(selectedVariant)}
+              </p>
+            )}
+
             {availableColors.length > 1 && (
               <div>
                 <label className="text-sm font-semibold mb-2 block">
@@ -313,7 +338,35 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
               </div>
             )}
 
-            {availableGenders.length > 1 && (
+            {hasSizes && printVariants.length > 1 ? (
+              <div>
+                <label className="text-sm font-semibold mb-2 block">
+                  Estampado: {printColor ?? "Único"}
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  {printVariants.map((v) => (
+                    <Button
+                      key={v.id}
+                      variant={v.id === selectedVariant?.id ? "default" : "outline"}
+                      disabled={v.stock === 0}
+                      onClick={() => {
+                        setSelectedVariantId(v.id);
+                        setSelectedImageIndex(0);
+                      }}
+                    >
+                      {getPrintColor(v) ?? "Único"}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              hasSizes &&
+              printColor && (
+                <p className="text-sm font-semibold">Estampado: {printColor}</p>
+              )
+            )}
+
+            {hasSizes && availableGenders.length > 1 && (
               <div>
                 <label className="text-sm font-semibold mb-2 block">
                   Género: {selectedVariant?.gender}

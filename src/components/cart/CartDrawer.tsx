@@ -17,6 +17,7 @@ import { useCart } from "@/src/lib/hooks/useCart";
 import { useAuth } from "@/src/lib/hooks/useAuth";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { PriceDisplay } from "../product/PriceDisplay";
+import { formatVariant } from "@/src/lib/utils/variant";
 
 interface CartDrawerProps {
   open: boolean;
@@ -130,13 +131,10 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
                       </Link>
 
                       <div className="text-sm text-muted-foreground mt-1">
-                        <span className="capitalize">{item.variant.size}</span>
-                        {" · "}
-                        <span className="capitalize">{item.variant.color}</span>
-                        {" · "}
-                        <span className="capitalize">
-                          {item.variant.gender}
-                        </span>
+                        {formatVariant(item.variant, {
+                          hasSizes: item.variant.product.category?.hasSizes,
+                          showGender: true,
+                        })}
                       </div>
 
                       <div className="flex items-center justify-between mt-2">

@@ -16,6 +16,7 @@ import type { Address } from "@/src/lib/types";
 import { getErrorMessage } from "@/src/lib/api/client";
 import { logger } from "@/src/lib/utils/logger";
 import { PriceDisplay } from "../product/PriceDisplay";
+import { formatVariant } from "@/src/lib/utils/variant";
 
 export function CheckoutPage() {
   const router = useRouter();
@@ -156,8 +157,10 @@ export function CheckoutPage() {
                   <div className="flex-1">
                     <p className="font-bold">{item.variant.product.name}</p>
                     <p className="text-muted-foreground">
-                      {item.variant.size} · {item.variant.color} · x
-                      {item.quantity}
+                      {formatVariant(item.variant, {
+                        hasSizes: item.variant.product.category?.hasSizes,
+                      })}{" "}
+                      · x{item.quantity}
                     </p>
                   </div>
                   <PriceDisplay

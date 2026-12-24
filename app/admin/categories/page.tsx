@@ -42,6 +42,7 @@ export default function AdminCategoriesPage() {
     description: "",
     color: "#FF3500",
     order: 0,
+    hasSizes: true,
   });
 
   const [subcategoryForm, setSubcategoryForm] = useState({
@@ -83,6 +84,7 @@ export default function AdminCategoriesPage() {
         description: "",
         color: "#FF3500",
         order: 0,
+        hasSizes: true,
       });
       setIsCreatingCategory(false);
     } catch (error) {
@@ -106,6 +108,7 @@ export default function AdminCategoriesPage() {
         description: "",
         color: "#FF3500",
         order: 0,
+        hasSizes: true,
       });
     } catch (error) {
       logger.error("Error al actualizar categoría", error);
@@ -196,6 +199,7 @@ export default function AdminCategoriesPage() {
       description: category.description || "",
       color: category.color || "#FF3500",
       order: category.order,
+      hasSizes: category.hasSizes !== false,
     });
     setIsCreatingCategory(false);
   };
@@ -216,7 +220,13 @@ export default function AdminCategoriesPage() {
     setEditingSubcategory(null);
     setIsCreatingCategory(false);
     setIsCreatingSubcategory(null);
-    setCategoryForm({ name: "", description: "", color: "#FF3500", order: 0 });
+    setCategoryForm({
+      name: "",
+      description: "",
+      color: "#FF3500",
+      order: 0,
+      hasSizes: true,
+    });
     setSubcategoryForm({ categoryId: "", name: "", description: "", order: 0 });
   };
 
@@ -418,6 +428,25 @@ export default function AdminCategoriesPage() {
                       })
                     }
                   />
+                </div>
+
+                <div>
+                  <label className="flex items-center gap-2 text-sm font-bold">
+                    <input
+                      type="checkbox"
+                      checked={categoryForm.hasSizes}
+                      onChange={(e) =>
+                        setCategoryForm({
+                          ...categoryForm,
+                          hasSizes: e.target.checked,
+                        })
+                      }
+                    />
+                    Usa tallas y género
+                  </label>
+                  <p className="text-xs text-gray-500 mt-1">
+                    Desactívalo si no es ropa (tazas, bolsos...)
+                  </p>
                 </div>
 
                 <div className="flex gap-2">

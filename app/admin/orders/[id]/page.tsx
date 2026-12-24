@@ -17,6 +17,7 @@ import type { OrderItem, OrderStatus, ProductVariant } from "@/src/lib/types";
 import { PriceDisplay } from "@/src/components/product/PriceDisplay";
 import { EditOrderItemModal } from "@/src/components/admin/orders/EditOrderItemModal";
 import { useAuth } from "@/src/lib/hooks/useAuth";
+import { formatOrderItem } from "@/src/lib/utils/variant";
 
 const STATUS_COLORS: Record<OrderStatus, string> = {
   PENDING_PAYMENT: "bg-yellow-100 text-yellow-800",
@@ -161,7 +162,7 @@ export default function AdminOrderDetailPage() {
                   <div className="flex-1">
                     <p className="font-bold">{item.productName}</p>
                     <p className="text-sm text-gray-600">
-                      {item.variantSize} · {item.variantColor} · x{item.quantity}
+                      {formatOrderItem(item)} · x{item.quantity}
                     </p>
                   </div>
                   <div className="flex items-center gap-3">

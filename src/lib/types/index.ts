@@ -65,6 +65,7 @@ export interface Category {
   icon?: string;
   imageUrl?: string;
   order: number;
+  hasSizes?: boolean;
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
@@ -104,8 +105,8 @@ export interface ProductImageVariant {
     id: string;
     sku: string;
     color: string;
-    size: string;
-    gender: Gender;
+    size: string | null;
+    gender: Gender | null;
   };
 }
 
@@ -126,11 +127,11 @@ export interface ProductVariant {
   id: string;
   productId: string;
   sku: string;
-  size: string;
+  size: string | null;
   color: string;
   colorHex?: string;
   shirtColor?: string;
-  gender: Gender;
+  gender: Gender | null;
   price: number;
   stock: number;
   shortDescription?: string;
@@ -177,6 +178,7 @@ export interface CartItem {
   variant: ProductVariant & {
     product: Pick<Product, "id" | "name" | "slug"> & {
       images: ProductImage[];
+      category?: Pick<Category, "hasSizes">;
     };
   };
 }
@@ -201,9 +203,10 @@ export interface OrderItem {
   orderId: string;
   variantId: string;
   productName: string;
-  variantSize: string;
+  variantSize: string | null;
   variantColor: string;
-  variantGender: Gender;
+  variantShirtColor?: string | null;
+  variantGender: Gender | null;
   price: number;
   quantity: number;
   subtotal: number;

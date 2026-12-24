@@ -7,6 +7,7 @@ import { ArrowLeft, Package, MapPin, CreditCard, FileText } from "lucide-react";
 import { PaymentProofUpload } from "./PaymentProofUpload";
 import { PriceDisplay } from "../product/PriceDisplay";
 import type { OrderStatus } from "@/src/lib/types";
+import { formatOrderItem } from "@/src/lib/utils/variant";
 
 interface OrderDetailPageProps {
   orderId: string;
@@ -158,8 +159,7 @@ export function OrderDetailPage({ orderId }: OrderDetailPageProps) {
                 <div className="flex-1">
                   <p className="font-bold">{item.productName}</p>
                   <p className="text-sm text-muted-foreground">
-                    {item.variantSize} · {item.variantColor} ·{" "}
-                    {item.variantGender}
+                    {formatOrderItem(item, { showGender: true })}
                   </p>
                   <p className="text-sm text-muted-foreground">
                     <PriceDisplay

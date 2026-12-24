@@ -7,10 +7,17 @@ export interface AdminCartItem {
   expiresAt: string;
   variant: {
     id: string;
-    size: string;
+    size: string | null;
+    color: string;
+    shirtColor: string | null;
     stock: number;
     price: string;
-    product: { id: string; name: string; slug: string };
+    product: {
+      id: string;
+      name: string;
+      slug: string;
+      category?: { hasSizes?: boolean };
+    };
     images: { image: { url: string } }[];
   };
 }

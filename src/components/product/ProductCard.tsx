@@ -20,8 +20,13 @@ export function ProductCard({ product }: ProductCardProps) {
   const { addFavorite, removeFavorite, favorites } = useFavorites();
 
   const mainImage = product.images[0]?.url || "/placeholder.png";
-  const minPrice = Math.min(...product.variants.map((v) => Number(v.price)));
   const hasStock = product.variants.some((v) => v.stock > 0);
+  // El precio "desde" sale de lo que se puede comprar, no de variantes agotadas
+  const minPrice = Math.min(
+    ...product.variants
+      .filter((v) => !hasStock || v.stock > 0)
+      .map((v) => Number(v.price))
+  );
 
   const favoriteItem = favorites.find((fav) => fav.product.id === product.id);
   const isFavorite = !!favoriteItem;

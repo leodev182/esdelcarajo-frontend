@@ -7,6 +7,7 @@ export interface CreateCategoryPayload {
   color: string;
   icon?: string;
   order?: number;
+  hasSizes?: boolean;
 }
 
 export interface UpdateCategoryPayload {
@@ -15,6 +16,7 @@ export interface UpdateCategoryPayload {
   color?: string;
   icon?: string;
   order?: number;
+  hasSizes?: boolean;
   isActive?: boolean;
 }
 

@@ -25,11 +25,11 @@ export interface UpdateProductPayload {
 export interface CreateVariantPayload {
   productId: string;
   sku: string;
-  size: "S" | "M" | "L" | "XL" | "XXL" | "XXXL";
+  size?: "S" | "M" | "L" | "XL" | "XXL" | "XXXL";
   color: string;
   colorHex?: string;
   shirtColor?: string;
-  gender: "MEN" | "WOMEN" | "KIDS";
+  gender?: "MEN" | "WOMEN" | "KIDS";
   price: number;
   stock: number;
   shortDescription?: string;

@@ -17,6 +17,7 @@ import { getProductVariants } from "@/src/lib/api/admin-products.api";
 import { getProducts } from "@/src/lib/api/products.api";
 import { useUpdateOrderItem } from "@/src/lib/hooks/useOrders";
 import type { Product, ProductVariant, OrderItem } from "@/src/lib/types";
+import { formatOrderItem, formatVariant } from "@/src/lib/utils/variant";
 
 interface EditOrderItemModalProps {
   orderId: string;
@@ -108,7 +109,7 @@ export function EditOrderItemModal({
 
         <div className="space-y-4 py-2">
           <p className="text-sm text-muted-foreground">
-            Actual: {item.variantSize} · {item.variantColor} · x{item.quantity}
+            Actual: {formatOrderItem(item)} · x{item.quantity}
           </p>
 
           <div className="relative">
@@ -153,7 +154,7 @@ export function EditOrderItemModal({
 
           <div>
             <label className="block text-xs font-semibold mb-1 text-muted-foreground">
-              {isChangingProduct ? "Variante del nuevo producto" : "Cambiar talla / variante"}
+              {isChangingProduct ? "Variante del nuevo producto" : "Cambiar variante"}
             </label>
 
             {loadingVariants ? (
@@ -176,7 +177,7 @@ export function EditOrderItemModal({
                     }`}
                   >
                     <p className="font-semibold text-sm">
-                      {v.size} · {v.color}
+                      {formatVariant(v)}
                     </p>
                     <p className="text-xs text-muted-foreground">
                       Stock: {v.stock} · ${Number(v.price).toFixed(2)}
@@ -191,7 +192,7 @@ export function EditOrderItemModal({
 
           {selected && (selectedVariantId !== item.variantId || isChangingProduct) && (
             <p className="text-sm font-medium text-primary">
-              Nuevo: {selected.size} · {selected.color} · ${Number(selected.price).toFixed(2)}
+              Nuevo: {formatVariant(selected)} · ${Number(selected.price).toFixed(2)}
             </p>
           )}
         </div>

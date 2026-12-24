@@ -10,7 +10,10 @@ export function ProductGrid({
   products,
   emptyMessage = "No se encontraron productos",
 }: ProductGridProps) {
-  if (products.length === 0) {
+  // Un producto sin variantes no tiene precio ni se puede comprar
+  const visible = products.filter((p) => p.variants.length > 0);
+
+  if (visible.length === 0) {
     return (
       <div className="text-center py-12">
         <p className="text-white">{emptyMessage}</p>
@@ -18,7 +21,7 @@ export function ProductGrid({
     );
   }
 
-  const sorted = [...products].sort((a, b) => {
+  const sorted = [...visible].sort((a, b) => {
     const aHasStock = a.variants.some((v) => v.stock > 0);
     const bHasStock = b.variants.some((v) => v.stock > 0);
     if (aHasStock === bHasStock) return 0;

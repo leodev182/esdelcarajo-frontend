@@ -22,6 +22,7 @@ import { Trash2, ShoppingCart } from "lucide-react";
 import Image from "next/image";
 import { formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
+import { formatVariant } from "@/src/lib/utils/variant";
 
 interface UserCartModalProps {
   userId: string;
@@ -122,7 +123,10 @@ export function UserCartModal({ userId, userName, open, onClose }: UserCartModal
                     <div className="flex-1 min-w-0">
                       <p className="font-bold truncate">{item.variant.product.name}</p>
                       <p className="text-sm text-gray-600">
-                        Talla: {item.variant.size} · Cantidad: {item.quantity} · Stock disponible: {item.variant.stock}
+                        {formatVariant(item.variant, {
+                          hasSizes: item.variant.product.category?.hasSizes,
+                        })}{" "}
+                        · Cantidad: {item.quantity} · Stock disponible: {item.variant.stock}
                       </p>
                       <p className="text-xs text-gray-400">
                         Expira: {formatDistanceToNow(new Date(item.expiresAt), { addSuffix: true, locale: es })}

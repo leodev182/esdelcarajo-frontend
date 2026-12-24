@@ -77,12 +77,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   );
 
-  const productRoutes: MetadataRoute.Sitemap = products.map((product) => ({
-    url: `${BASE_URL}/product/${product.slug}`,
-    lastModified: new Date(product.updatedAt),
-    changeFrequency: "daily",
-    priority: 0.9,
-  }));
+  const productRoutes: MetadataRoute.Sitemap = products
+    .filter((product) => product.variants.length > 0)
+    .map((product) => ({
+      url: `${BASE_URL}/product/${product.slug}`,
+      lastModified: new Date(product.updatedAt),
+      changeFrequency: "daily",
+      priority: 0.9,
+    }));
 
   return [...staticRoutes, ...categoryRoutes, ...productRoutes];
 }
